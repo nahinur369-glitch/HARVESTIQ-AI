@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARVESTIQ AI — Harvest Intelligence and Market Analytics</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #06120c; color: #f0fdf4; }
+    .card { background: rgba(12, 31, 22, 0.92); border: 1px solid rgba(34, 197, 94, 0.22); border-radius: 1rem; }
+    html.light body { background: #f3f7f4; color: #0f2419; }
+    html.light #app .card { background: #ffffff; border-color: #cbd5e1; }
+    html.light #app .muted { color: #334e40 !important; }
+    html.light #app .accent { color: #047857 !important; }
+    html.light #app aside, html.light #app header { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f2419 !important; }
+    html.light #app select, html.light #app input { background: #f8faf9 !important; color: #0f2419 !important; border-color: #94c5ac !important; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- FIRST-SCREEN LOGIN GATE -->
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 bg-[#05100a]">
+    <div class="max-w-md w-full card p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center font-black text-emerald-400">HIQ</div>
+        <div>
+          <h1 class="text-xl font-extrabold text-white">HARVEST<span class="text-emerald-400">IQ AI</span></h1>
+          <p class="text-xs text-emerald-300">Harvest intelligence and market analytics.</p>
+        </div>
+      </div>
+      <form onsubmit="loginEmail(event)" class="space-y-3 text-xs">
+        <input id="email" type="email" required value="nahinur@harvestiq.ai" class="w-full px-3 py-2.5 rounded-xl bg-[#04100a] border border-emerald-500/30 text-white" />
+        <input id="pass" type="password" required value="password123" class="w-full px-3 py-2.5 rounded-xl bg-[#04100a] border border-emerald-500/30 text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white">Sign In with Email</button>
+      </form>
+      <button onclick="loginDemo()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04100a] font-extrabold text-xs">
+        Continue as Demo Account (Instant Explorer)
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-60 bg-[#07160f] border-b lg:border-b-0 lg:border-r border-emerald-500/20 p-4 flex flex-col justify-between gap-4">
+      <div class="space-y-4">
+        <div class="font-extrabold text-base">HARVEST<span class="text-emerald-400">IQ AI</span></div>
+        <nav class="flex lg:flex-col gap-1.5 text-xs overflow-x-auto">
+          <button onclick="setView('dashboard')" class="nav-link px-3 py-2 rounded-lg bg-emerald-500/20 text-left font-semibold">Dashboard</button>
+          <button onclick="setView('opportunity')" class="nav-link px-3 py-2 rounded-lg hover:bg-emerald-500/10 text-left">Market Opportunity</button>
+          <button onclick="setView('map')" class="nav-link px-3 py-2 rounded-lg hover:bg-emerald-500/10 text-left">Global Map</button>
+          <button onclick="setView('assistant')" class="nav-link px-3 py-2 rounded-lg hover:bg-emerald-500/10 text-left">AI Assistant</button>
+        </nav>
+      </div>
+      <button onclick="logout()" class="py-2 px-3 rounded-lg bg-red-500/15 border border-red-400/30 text-red-400 text-xs font-bold">Sign Out</button>
+    </aside>
+
+    <!-- Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-[#081a11] border-b border-emerald-500/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="greeting" class="text-lg font-bold">Good Evening, Nahinur</h2>
+          <p class="text-xs text-emerald-200/70 muted">Harvest intelligence and market analytics · DAM Ref + Demo Data</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="sel-country" onchange="onCountry(this.value)" class="px-2.5 py-1.5 rounded-lg bg-[#05120c] border border-emerald-500/30">
+            <option value="Bangladesh">Bangladesh</option>
+            <option value="India">India</option>
+            <option value="Thailand">Thailand</option>
+            <option value="United States">United States</option>
+            <option value="Netherlands">Netherlands</option>
+            <option value="Brazil">Brazil</option>
+            <option value="Worldwide">Worldwide</option>
+          </select>
+          <select id="sel-cur" onchange="state.currency=this.value; render();" class="px-2 py-1.5 rounded-lg bg-[#05120c] border border-emerald-500/30">
+            <option value="BDT">BDT (৳)</option><option value="INR">INR (₹)</option><option value="THB">THB (฿)</option>
+            <option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="BRL">BRL (R$)</option>
+          </select>
+          <select id="sel-unit" onchange="state.unit=this.value; render();" class="px-2 py-1.5 rounded-lg bg-[#05120c] border border-emerald-500/30">
+            <option value="kg">/ kg</option><option value="MT">/ MT</option><option value="lb">/ lb</option>
+          </select>
+          <select id="sel-lang" onchange="state.lang=this.value; render();" class="px-2 py-1.5 rounded-lg bg-[#05120c] border border-emerald-500/30">
+            <option value="en">EN</option><option value="bn">বাংলা</option><option value="th">ไทย</option><option value="hi">हिन्दी</option>
+          </select>
+          <button onclick="toggleTheme()" id="theme-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 font-semibold">Light</button>
+        </div>
+      </header>
+
+      <main id="main" class="p-4 sm:p-6 space-y-5 flex-1"></main>
+    </div>
+  </div>
+
+<script>
+const FX = { BDT: { s: '৳', r: 120 }, USD: { s: '$', r: 1 }, INR: { s: '₹', r: 84.5 }, THB: { s: '฿', r: 34.5 }, EUR: { s: '€', r: 0.92 }, BRL: { s: 'R$', r: 5.85 } };
+const UNIT_KG = { kg: 1, MT: 1000, lb: 0.453592 };
+const LOCALE = {
+  Bangladesh: { cur: 'BDT', lang: 'bn' }, India: { cur: 'INR', lang: 'hi' }, Thailand: { cur: 'THB', lang: 'th' },
+  'United States': { cur: 'USD', lang: 'en' }, Netherlands: { cur: 'EUR', lang: 'en' }, Brazil: { cur: 'BRL', lang: 'en' }, Worldwide: { cur: 'USD', lang: 'en' }
+};
+const GREET = { en: 'Good Evening, Nahinur', bn: 'শুভ সন্ধ্যা, নাহিনুর', th: 'สวัสดีตอนเย็น, นาฮินูร์', hi: 'शुभ संध्या, नाहिनुर' };
+
+const MARKETS = [
+  { id: 'kawran', name: 'Kawran Bazar', country: 'Bangladesh', lat: 23.7539, lng: 90.3925, price: 50, freight: 2695, fee: 1000 },
+  { id: 'shyambazar', name: 'Shyambazar Wholesale', country: 'Bangladesh', lat: 23.7000, lng: 90.4100, price: 48, freight: 3150, fee: 950 },
+  { id: 'azadpur', name: 'Azadpur Mandi', country: 'India', lat: 28.7041, lng: 77.1025, price: 34, freight: 2100, fee: 1400 },
+  { id: 'vashi', name: 'APMC Vashi Mumbai', country: 'India', lat: 19.0760, lng: 72.8777, price: 39, freight: 3200, fee: 1600 },
+  { id: 'talaadthai', name: 'Talaad Thai (ตลาดไท)', country: 'Thailand', lat: 13.7520, lng: 100.4940, price: 54, freight: 2900, fee: 1800 },
+  { id: 'chiangmai', name: 'Muang Mai Chiang Mai', country: 'Thailand', lat: 18.7870, lng: 98.9854, price: 49, freight: 1800, fee: 1300 },
+  { id: 'chicago', name: 'Chicago Intl. Produce', country: 'United States', lat: 41.8459, lng: -87.6730, price: 118, freight: 5200, fee: 4500 },
+  { id: 'rotterdam', name: 'Rotterdam Fresh Hub', country: 'Netherlands', lat: 51.9200, lng: 4.4800, price: 98, freight: 4800, fee: 5200 },
+  { id: 'ceagesp', name: 'CEAGESP São Paulo', country: 'Brazil', lat: -23.5507, lng: -46.6334, price: 72, freight: 3600, fee: 3200 }
+];
+
+const state = { view: 'dashboard', country: 'Bangladesh', currency: 'BDT', unit: 'kg', lang: 'en', qty: 1000, light: false, chat: [{ s: 'ai', t: 'Hello! Welcome to HARVESTIQ AI. Ask about prices, best markets, or transport estimates.' }] };
+let chartInst = null, mapInst = null;
+
+function fmt(bdt, perUnit = false) {
+  const f = FX[state.currency] || FX.BDT;
+  const val = (bdt / FX.BDT.r) * f.r * (perUnit ? UNIT_KG[state.unit] : 1);
+  return f.s + (val >= 100 ? Math.round(val).toLocaleString() : val.toFixed(2));
+}
+function scoped() { return state.country === 'Worldwide' ? MARKETS : MARKETS.filter(m => m.country === state.country); }
+function loginEmail(e) { e.preventDefault(); enterApp(); }
+function loginDemo() { enterApp(); }
+function enterApp() { document.getElementById('auth-gate').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); render(); }
+function logout() { document.getElementById('app').classList.add('hidden'); document.getElementById('auth-gate').classList.remove('hidden'); }
+function toggleTheme() { state.light = !state.light; document.documentElement.classList.toggle('light', state.light); document.getElementById('theme-btn').textContent = state.light ? 'Dark' : 'Light'; }
+function setView(v) { state.view = v; render(); }
+function onCountry(c) { state.country = c; const l = LOCALE[c] || LOCALE.Worldwide; state.currency = l.cur; state.lang = l.lang; document.getElementById('sel-cur').value = l.cur; document.getElementById('sel-lang').value = l.lang; render(); }
+
+function render() {
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  if (mapInst) { mapInst.remove(); mapInst = null; }
+  document.getElementById('greeting').textContent = GREET[state.lang] || GREET.en;
+  const list = scoped();
+  const ranked = list.map(m => ({ ...m, net: state.qty * m.price - m.freight - m.fee })).sort((a, b) => b.net - a.net);
+  const best = ranked[0] || MARKETS[0];
+  const main = document.getElementById('main');
+
+  if (state.view === 'dashboard') {
+    main.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card p-4"><div class="text-xs text-emerald-300/70 muted">Avg. Potato Price</div><div class="text-2xl font-bold accent">${fmt(best.price, true)} /${state.unit}</div></div>
+        <div class="card p-4"><div class="text-xs text-emerald-300/70 muted">Best Est. Net Market</div><div class="text-xl font-bold">${best.name}</div></div>
+        <div class="card p-4"><div class="text-xs text-emerald-300/70 muted">Est. Net (${state.qty} kg)</div><div class="text-2xl font-bold accent">${fmt(best.net)}</div></div>
+      </div>
+      <div class="card p-5"><h3 class="font-bold text-sm mb-3">7-Day Price Trend (${state.currency}/${state.unit})</h3><div class="relative h-64"><canvas id="c1"></canvas></div></div>`;
+    const hist = [0.88, 0.92, 0.90, 0.95, 0.98, 1.02, 1.0].map(k => +((best.price * k / FX.BDT.r) * FX[state.currency].r * UNIT_KG[state.unit]).toFixed(2));
+    chartInst = new Chart(document.getElementById('c1'), { type: 'line', data: { labels: ['D-6','D-5','D-4','D-3','D-2','D-1','Today'], datasets: [{ data: hist, borderColor: '#22c55e', tension: 0.35 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+  } else if (state.view === 'opportunity') {
+    main.innerHTML = `
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold">Market Opportunity Finder (${state.country})</h3>
+          <input type="number" min="100" step="100" value="${state.qty}" onchange="state.qty=Number(this.value)||1000; render();" class="px-3 py-1.5 rounded-lg bg-[#05120c] border border-emerald-500/30 text-xs w-32" />
+        </div>
+        <table class="w-full text-xs text-left">
+          <thead><tr class="border-b border-emerald-500/20"><th class="py-2">Market</th><th class="text-right">Price/${state.unit}</th><th class="text-right">Transport</th><th class="text-right">Est. Net</th></tr></thead>
+          <tbody>${ranked.map(r => `<tr class="border-b border-emerald-500/10"><td class="py-2 font-semibold">${r.name}</td><td class="text-right">${fmt(r.price, true)}</td><td class="text-right">${fmt(r.freight)}</td><td class="text-right font-bold accent">${fmt(r.net)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+  } else if (state.view === 'map') {
+    main.innerHTML = `<div class="card p-4"><h3 class="font-bold text-sm mb-3">Global Market Map (${state.country})</h3><div id="lmap" style="height:460px" class="rounded-xl overflow-hidden"></div></div>`;
+    mapInst = L.map('lmap').setView(state.country === 'Worldwide' ? [20, 20] : [best.lat, best.lng], state.country === 'Worldwide' ? 2 : 5);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(mapInst);
+    list.forEach(m => L.marker([m.lat, m.lng]).addTo(mapInst).bindPopup(`<b>${m.name}</b><br>${fmt(m.price, true)}/${state.unit}`));
+  } else {
+    main.innerHTML = `
+      <div class="card p-5 flex flex-col gap-3" style="height:500px">
+        <div class="flex-1 overflow-y-auto space-y-2 text-xs">${state.chat.map(m => `<div class="p-3 rounded-xl ${m.s==='u'?'bg-emerald-500 text-black ml-auto max-w-md':'bg-emerald-950/60 border border-emerald-500/20 max-w-lg'}">${m.t}</div>`).join('')}</div>
+        <form onsubmit="askAI(event)" class="flex gap-2">
+          <input id="ai-q" type="text" placeholder="Ask about prices, best market, or say Hello..." class="flex-1 px-3 py-2 rounded-xl bg-[#05120c] border border-emerald-500/30 text-xs" />
+          <button class="px-4 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs">Send</button>
+        </form>
+      </div>`;
+  }
+}
+
+function askAI(e) {
+  e.preventDefault();
+  const q = document.getElementById('ai-q').value.trim(); if (!q) return;
+  state.chat.push({ s: 'u', t: q });
+  const low = q.toLowerCase(), best = scoped().sort((a,b)=>(state.qty*b.price-b.freight)-(state.qty*a.price-a.freight))[0];
+  let ans = `I currently track verified demo markets in ${state.country}. Try asking "What is the potato price?" or "Which market is best?"`;
+  if (/^(hi|hello|hey|salam)/i.test(low)) ans = 'Hello! Welcome to HARVESTIQ AI. Ask me about commodity prices, net proceeds, or global markets.';
+  else if (/price|dam|দাম/i.test(low)) ans = `Demo Potato price in ${best.name} (${best.country}): ${fmt(best.price, true)}/${state.unit}.`;
+  else if (/best|sell|bikri|market/i.test(low)) ans = `Top est. net market for ${state.qty} kg in ${state.country}: ${best.name} at ${fmt(state.qty*best.price - best.freight - best.fee)} net (estimate only).`;
+  state.chat.push({ s: 'ai', t: ans });
+  render();
+}
+</script>
+</body>
+</html>
