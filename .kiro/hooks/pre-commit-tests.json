@@ -1,0 +1,6 @@
+{
+  "name": "Run HARVESTIQ Financial Calculation Tests",
+  "trigger": "on_save",
+  "pattern": "backend/**/*.py",
+  "command": "cd backend && pytest"
+}
